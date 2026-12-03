@@ -1,12 +1,11 @@
 import os
-from encodings import utf_8
 from typing import List,Dict
 from ..exceptions import DevAgentBaseError
 
 
 IGNORE_DIRS = {
     ".git", ".venv", "__pycache__", ".idea", ".vscode",
-    "node_modules", "dist", "build"
+    "node_modules", "dist", "build","data"
 }
 
 ALLOWED_EXTENSIONS = {

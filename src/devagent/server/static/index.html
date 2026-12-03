@@ -130,49 +130,74 @@
         // 页面打开时生成一次会话 ID，后续请求都带上
         const SESSION_ID = 'web-' + Date.now();
 
-        // 发送消息的函数
         async function sendMessage() {
             const query = queryInput.value.trim();
             if (!query) return;
 
-            // 1. 把用户消息加到页面上
             appendMessage(query, 'user');
             queryInput.value = '';
             sendBtn.disabled = true;
 
-            // 2. 调用后端接口
-            try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ query: query, session_id: SESSION_ID })
-                });
-                const result = await response.json();
+            // 新建一个空的机器人气泡，后续逐字往里填
+            const botDiv = appendMessage('', 'bot');
 
-                // 3. 把机器人回答加到页面上
-                if (result.code === 200) {
-                    appendMessage(result.data.answer, 'bot');
-                } else {
-                    appendMessage('请求出错：' + result.message, 'bot');
+            try {
+                const url = '/api/chat/stream?query=' + encodeURIComponent(query)
+                    + '&session_id=' + encodeURIComponent(SESSION_ID);
+                const resp = await fetch(url);
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+
+                    // sse_starlette 默认用 \r\n 分隔，必须兼容 CRLF
+                    const events = buffer.split(/\r?\n\r?\n/);
+                    buffer = events.pop();
+
+                    for (const ev of events) {
+                        let event = 'message';
+                        let data = '';
+                        for (const line of ev.split(/\r?\n/)) {
+                            if (line.startsWith('event:')) event = line.slice(6).trim();
+                            if (line.startsWith('data:')) data = line.slice(5).trim();
+                        }
+
+                        // 跳过 ping/注释事件，避免 JSON.parse('') 报错
+                        if (!data) continue;
+
+                        if (event === 'start') {
+                            botDiv.textContent = '正在思考...';
+                        } else if (event === 'message') {
+                            if (botDiv.textContent === '正在思考...') {
+                                botDiv.textContent = '';
+                            }
+                            const { delta } = JSON.parse(data);
+                            botDiv.textContent += delta;
+                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                        } else if (event === 'end') {
+                            // 结束
+                        }
+                    }
                 }
             } catch (error) {
-                appendMessage('连接失败，请检查后端服务是否启动：' + error.message, 'bot');
+                botDiv.textContent = '连接失败：' + error.message;
             } finally {
                 sendBtn.disabled = false;
-                // 自动滚动到底部
-                chatContainer.scrollTop = chatContainer.scrollHeight;
             }
         }
 
         // 往聊天框追加消息
         function appendMessage(content, role) {
-            const msgDiv = document.createElement('div');
-            msgDiv.className = `message ${role}`;
-            msgDiv.textContent = content;
-            chatContainer.appendChild(msgDiv);
-            chatContainer.scrollTop = chatContainer.scrollHeight;
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${role}`;
+        msgDiv.textContent = content;
+        chatContainer.appendChild(msgDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        return msgDiv;
         }
 
         // 绑定点击发送事件

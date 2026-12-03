@@ -16,7 +16,7 @@ class SessionManager:
         session_file = self._get_session_file(session_id)
 
         try:
-            save_messages = [m for m in messages if m.get("role") != "system"]
+            save_messages = [m for m in messages]
             with open(session_file, "w", encoding="utf-8") as f:
                 json.dump(save_messages, f, ensure_ascii=False, indent=2)
         except Exception as e:

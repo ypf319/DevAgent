@@ -1,12 +1,11 @@
+import json
+from devagent.agent.multi_agent_graph import multi_agent
 from fastapi import FastAPI
 from pydantic import BaseModel
 from starlette.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
 import asyncio
-
 from starlette.staticfiles import StaticFiles
-
-from ..agent.graph_agent import graph_agent
 app = FastAPI(
     title="DevAgent API",
     description="代码仓库智能体后端接口",
@@ -29,7 +28,7 @@ class ChatRequest(BaseModel):
 
 @app.post("/api/chat", summary="同步问答接口（一次性返回完整答案）")
 def chat(request: ChatRequest):
-    answer = graph_agent.run_with_session(request.query, request.session_id)
+    answer = multi_agent.run_with_session(request.query, request.session_id)
 
     return {
         "code": 200,
@@ -42,26 +41,29 @@ def chat(request: ChatRequest):
 
 
 @app.get("/api/chat/stream", summary="流式问答接口")
-async def stream(query:str):
+async def stream(query:str, session_id:str = "default"):
     async def event_generator():
         yield {
             "event":"start",
-            "data":"正在思考..."
+            "data":json.dumps({"message":"正在思考..."}, ensure_ascii=False)
         }
         await asyncio.sleep(0.1)
 
         loop = asyncio.get_event_loop()
         answer = await loop.run_in_executor(
             None,
-            lambda : graph_agent.run(query),
+            lambda : multi_agent.run_with_session(query, session_id),
         )
 
         for char in answer:
-            yield char
+            yield {
+                "event": "message",
+                "data": json.dumps({"delta":char}, ensure_ascii=False)
+            }
 
         yield {
             "event":"end",
-            "data":None
+            "data":json.dumps({"message":"done"}, ensure_ascii=False)
         }
 
     return EventSourceResponse(event_generator())

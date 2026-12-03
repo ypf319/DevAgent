@@ -1,0 +1,14 @@
+[
+  {
+    "id": "cfg-001",
+    "question": "项目里的配置是怎么读取的？用了什么库？",
+    "expected_files": ["src/devagent/config.py", "src/devagent/llm_client.py"],
+    "expected_points": ["pydantic-settings", ".env"]
+  },
+  {
+    "id": "rag-001",
+    "question": "代码是怎么切分并写入向量库的？",
+    "expected_files": ["src/devagent/rag/splitter.py", "src/devagent/rag/vector_store.py"],
+    "expected_points": ["chunk_size", "Chroma"]
+  }
+]

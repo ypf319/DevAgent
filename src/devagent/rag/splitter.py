@@ -1,5 +1,4 @@
 from typing import List
-
 def split_text(
         content:str,
         chunk_size = 500,
@@ -28,14 +27,12 @@ def split_files(
         file_path = file['file_path']
         content = file['content']
         chunks = split_text(content, chunk_size, chunk_overlap)
-
         for i, chunk in enumerate(chunks):
             all_chunks.append(
                 {"file_path": file_path,
                  "content": chunk,
                  "chunk_index": i
                  }
-
             )
 
     return all_chunks

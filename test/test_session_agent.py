@@ -2,7 +2,7 @@ from src.devagent.agent.tool_agent import tool_agent
 
 
 def test_multi_turn():
-    session_id = "test_session_001"
+    session_id = "test_session_002"
 
     print("=== 第一轮提问 ===")
     answer1 = tool_agent.run_with_session(
