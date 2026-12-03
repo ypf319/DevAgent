@@ -1,6 +1,6 @@
-from src.devagent.rag.scanner import scan_repo
-from src.devagent.rag.splitter import split_files
-from src.devagent.rag.vector_store import vector_store
+from devagent.rag.scanner import scan_repo
+from devagent.rag.splitter import split_files
+from devagent.rag.vector_store import vector_store
 
 
 def test_vector_search():

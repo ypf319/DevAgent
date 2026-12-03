@@ -19,6 +19,9 @@ dependencies = [
 [project.scripts]
 devagent = "devagent.cli:main"
 
+[tool.setuptools.package-data]
+"devagent.server.static" = ["*.html"]
+
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"

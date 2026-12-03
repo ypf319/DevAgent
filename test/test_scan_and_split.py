@@ -1,5 +1,5 @@
-from src.devagent.rag.scanner import scan_repo
-from src.devagent.rag.splitter import split_files
+from devagent.rag.scanner import scan_repo
+from devagent.rag.splitter import split_files
 
 
 def test_scan_and_split():

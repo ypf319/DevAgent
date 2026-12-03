@@ -1,4 +1,4 @@
-from src.devagent.agent.tool_agent import tool_agent
+from devagent.agent.tool_agent import tool_agent
 
 def test_simple_question():
     print("=== 测试1：不需要工具的简单问题 ===")

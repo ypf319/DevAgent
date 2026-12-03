@@ -1,4 +1,4 @@
-from src.devagent.config import close_settings as settings
+from devagent.config import close_settings as settings
 
 def test_config():
     print("配置读取成功！")

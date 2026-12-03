@@ -1,4 +1,4 @@
-from src.devagent.agent.tool_agent import tool_agent
+from devagent.agent.tool_agent import tool_agent
 
 def test_rag_search():
     print("=== 测试RAG检索问答（不指定文件名） ===")

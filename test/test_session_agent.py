@@ -1,4 +1,4 @@
-from src.devagent.agent.tool_agent import tool_agent
+from devagent.agent.tool_agent import tool_agent
 
 
 def test_multi_turn():

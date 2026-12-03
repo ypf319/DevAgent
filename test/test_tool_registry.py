@@ -1,4 +1,4 @@
-from src.devagent.tools.tool_registry import TOOLS_DEFINITION, TOOL_FUNCTIONS
+from devagent.tools.tool_registry import TOOLS_DEFINITION, TOOL_FUNCTIONS
 
 
 def test_tool_registry():
