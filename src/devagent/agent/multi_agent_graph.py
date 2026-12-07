@@ -12,6 +12,17 @@ from .memory import recall_memory,extract_memory
 
 USE_MCP = False
 
+CODE_TOOLS = {"search_codebase", "read_file"}
+
+def _has_code_retrieval(message: list[dict]) -> bool:
+    for m in reversed(message):
+        if m.get("role") == "user":
+            break
+        if m.get("role") == "assistant":
+            for tc in (m.get("tool_calls") or []):
+                if tc.get("function", {}).get("name") in CODE_TOOLS:
+                    return True
+    return False
 
 class MultiAgentState(TypedDict):
     messages: list[dict[str, Any]]
@@ -94,8 +105,18 @@ def tools(state: MultiAgentState) -> dict:
 
 def reviewer(state: MultiAgentState) -> dict:
     messages = state["messages"]
-    last_content = messages[-1].get("content", "")
+    if not _has_code_retrieval(messages):
 
+        return {
+            "review_round": state["review_round"] + 1,
+            "messages": messages + [{
+                "role": "system",
+                "content": "[reviewer] review_ok=True（本轮无代码检索，跳过出处校验）",
+            }],
+            "_review_ok": True,
+        }
+
+    last_content = messages[-1].get("content", "")
     parse = parse_answer(last_content)
     allowed = collect_allowed_paths(messages)
     check = validate_sources(parse, allowed)
